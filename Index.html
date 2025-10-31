@@ -2,100 +2,181 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Producots CRUD</title>
-  
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <title>Inventario CRUD</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="./css/style.css" rel="stylesheet">
 </head>
-<body class="bg-light">
+<body>
 
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container">
-      <span class="navbar-brand">Inventario</span>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm fixed-top py-3">
+    <div class="container d-flex justify-content-between align-items-center">
+      <span class="navbar-brand fw-bold fs-4 animated-title">🏷️ Inventario de Productos Juan</span>
     </div>
   </nav>
 
-  <main class="container py-4">
-    <div class="row g-4">
-      <div class="col-12 col-lg-4">
-        <div class="card shadow-sm">
-          <div class="card-header fw-bold">Formulario de Producto</div>
-          <div class="card-body">
-            <form id="productForm">
-              <input type="hidden" id="idProducto" />
-              <div class="mb-3">
-                <label for="nombreProducto" class="form-label">Nombre del producto *</label>
-                <input type="text" class="form-control" id="nombreProducto" required maxlength="80" placeholder="Mouse Gamer">
-                <div class="form-text">Identificador único, breve y representativo.</div>
-              </div>
-              <div class="mb-3">
-                <label for="categoriaProducto" class="form-label">Categoría *</label>
-                <input type="text" class="form-control" id="categoriaProducto" required maxlength="60" placeholder="Periféricos">
-              </div>
-              <div class="mb-3">
-                <label for="descripcionProducto" class="form-label">Descripción *</label>
-                <textarea class="form-control" id="descripcionProducto" rows="3" required placeholder="Mouse ergonómico con sensor óptico de 6400 DPI, RGB..."></textarea>
-              </div>
-              <div class="row">
-                <div class="col-6 mb-3">
-                  <label for="precioProducto" class="form-label">Precio *</label>
-                  <input type="number" class="form-control" id="precioProducto" required step="0.01" min="0" placeholder="29.99" />
-                  <div class="form-text">Solo número con decimales, sin símbolo.</div>
-                </div>
-                <div class="col-6 mb-3">
-                  <label for="stockProducto" class="form-label">Stock *</label>
-                  <input type="number" class="form-control" id="stockProducto" required step="1" min="0" placeholder="35" />
-                </div>
-              </div>
+  <button id="themeToggle" class="btn btn-outline-light d-flex align-items-center justify-content-center rounded-circle">
+    <i id="themeIcon" class="bi bi-moon-stars-fill fs-4"></i>
+  </button>
 
-              <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary" id="btnGuardar">Guardar</button>
-                <button type="button" class="btn btn-secondary" id="btnCancelar" hidden>Cancelar</button>
-              </div>
-            </form>
-          </div>
+  <main class="container my-5 pt-5">
+    <div id="alertContainer" class="position-fixed top-0 end-0 p-3" style="z-index: 9999;"></div>
+
+    <section class="mb-5">
+      <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header fw-bold fs-5 bg-dark text-white rounded-top-4">
+          🛒 Formulario de Producto
         </div>
+        <div class="card-body p-4">
+          <form id="productForm" class="p-2">
+            <input type="hidden" id="idProducto">
 
-        <div class="alert alert-info mt-3 small">
-          <strong>Nota:</strong> Configura tu URL de API de Retool en <code>js/service/api.js</code> (variable <code>API_BASE</code>). Si tu API requiere clave, define <code>X_API_KEY</code>.
+            <div class="form-floating mb-3">
+              <input type="text" class="form-control form-control-lg shadow-sm" id="nombreProducto" placeholder="Nombre del producto" required maxlength="80">
+              <label for="nombreProducto">Nombre del producto</label>
+            </div>
+
+            <div class="form-floating mb-3">
+              <input list="listaCategorias" class="form-control form-control-lg shadow-sm" id="categoriaProducto" placeholder="Categoría" required maxlength="60">
+              <label for="categoriaProducto">Categoría</label>
+              <datalist id="listaCategorias"></datalist>
+            </div>
+
+            <div class="form-floating mb-3">
+              <textarea class="form-control shadow-sm" id="descripcionProducto" placeholder="Descripción" style="height: 120px;" required></textarea>
+              <label for="descripcionProducto">Descripción</label>
+            </div>
+
+            <div class="mb-4">
+              <label for="imagenProducto" class="form-label fw-semibold">Imagen del Producto</label>
+              <input type="file" id="imagenProducto" accept="image/*" class="form-control shadow-sm">
+              <div class="mt-3 text-center">
+                <img id="previewImagen" src="https://placehold.co/120x120" class="rounded shadow-sm" alt="Vista previa" width="120">
+              </div>
+              <div class="progress mt-3" style="height: 25px; display:none;" id="uploadProgressContainer">
+                <div id="uploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%">0%</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <div class="form-floating">
+                  <input type="number" class="form-control form-control-lg shadow-sm" id="precioProducto" placeholder="Precio" required step="0.01" min="0">
+                  <label for="precioProducto">Precio ($)</label>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <div class="form-floating">
+                  <input type="number" class="form-control form-control-lg shadow-sm" id="stockProducto" placeholder="Stock" required min="0">
+                  <label for="stockProducto">Stock</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+              <button type="submit" class="btn btn-lg btn-success flex-fill shadow" id="btnGuardar">💾 Guardar</button>
+              <button type="button" class="btn btn-lg btn-secondary flex-fill shadow" id="btnCancelar" hidden>❌ Cancelar</button>
+            </div>
+          </form>
         </div>
       </div>
+    </section>
 
-      <div class="col-12 col-lg-8">
-        <div class="card shadow-sm">
-          <div class="card-header d-flex align-items-center justify-content-between">
-            <span class="fw-bold">Inventario (Productos)</span>
-            <div class="d-flex gap-2">
-              <input type="search" id="searchInput" class="form-control form-control-sm" placeholder="Buscar por nombre o categoría">
-              <button class="btn btn-outline-secondary btn-sm" id="btnRefrescar">Refrescar</button>
+    <section>
+      <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header fw-bold fs-5 d-flex justify-content-between align-items-center bg-dark text-white rounded-top-4">
+          📦 Lista de Productos
+          <div class="d-flex gap-2 align-items-center">
+            <label class="me-2 mb-0">Mostrar:</label>
+            <select id="itemsPerPage" class="form-select form-select-sm w-auto">
+              <option value="5">5</option>
+              <option value="10" selected>10</option>
+              <option value="15">15</option>
+              <option value="20">20</option>
+            </select>
+            <input type="search" id="searchInput" class="form-control form-control-sm shadow-sm border-0" placeholder="🔍 Buscar producto...">
+            <button class="btn btn-sm btn-info text-white shadow" id="btnRefrescar">🔄 Refrescar</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" id="tablaProductos">
+            <thead class="table-dark">
+              <tr>
+                <th>Imagen</th>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Descripción</th>
+                <th class="text-end">Precio</th>
+                <th class="text-end">Stock</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content rounded-4 shadow">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title">✏️ Editar Producto</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editForm">
+            <input type="hidden" id="editIdProducto">
+            <div class="form-floating mb-3">
+              <input type="text" id="editNombreProducto" class="form-control" placeholder="Nombre" required>
+              <label for="editNombreProducto">Nombre</label>
             </div>
-          </div>
-          <div class="table-responsive">
-            <table class="table table-striped align-middle mb-0" id="tablaProductos">
-              <thead class="table-dark">
-                <tr>
-                  <th>Nombre</th>
-                  <th>Categoría</th>
-                  <th>Descripción</th>
-                  <th class="text-end">Precio</th>
-                  <th class="text-end">Stock</th>
-                  <th class="text-center">Acciones</th>
-                </tr>
-              </thead>
-              <tbody><!-- rows renderizadas por JS --></tbody>
-            </table>
-          </div>
-          <div class="card-footer text-muted small">
-          </div>
+            <div class="form-floating mb-3">
+              <input list="listaCategorias" id="editCategoriaProducto" class="form-control" placeholder="Categoría" required>
+              <label for="editCategoriaProducto">Categoría</label>
+            </div>
+            <div class="form-floating mb-3">
+              <textarea id="editDescripcionProducto" class="form-control" placeholder="Descripción" style="height: 120px;" required></textarea>
+              <label for="editDescripcionProducto">Descripción</label>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <div class="form-floating">
+                  <input type="number" id="editPrecioProducto" class="form-control" placeholder="Precio" required step="0.01" min="0">
+                  <label for="editPrecioProducto">Precio ($)</label>
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <div class="form-floating">
+                  <input type="number" id="editStockProducto" class="form-control" placeholder="Stock" required min="0">
+                  <label for="editStockProducto">Stock</label>
+                </div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="editImagenProducto" class="form-label fw-semibold">Imagen del Producto</label>
+              <input type="file" id="editImagenProducto" accept="image/*" class="form-control">
+              <div class="mt-3 text-center">
+                <img id="editPreviewImagen" src="https://placehold.co/100x100" class="rounded shadow-sm" width="100">
+              </div>
+              <div class="progress mt-3" style="height: 25px; display:none;" id="editUploadProgressContainer">
+                <div id="editUploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%">0%</div>
+              </div>
+            </div>
+            <div class="text-end">
+              <button type="submit" class="btn btn-primary">💾 Actualizar</button>
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            </div>
+          </form>
         </div>
       </div>
     </div>
-  </main>
+  </div>
 
-
-  <script src="Js/Service.js"></script>
-  <script src="Js/Controller.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="./js/controller/Controller.js"></script>
 </body>
 </html>
